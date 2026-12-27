@@ -11,6 +11,8 @@
  */
 const NARA = {
   APP: 'NARA NET',
+  // Spreadsheet ID supplied by the owner. This ID is not an authentication secret.
+  DB_SPREADSHEET_ID: '1_QQVN7qAR1elcehUoH-ejlIxGcHC_Qa4xY89gJmdZfw',
   SHEETS: {
     PELANGGAN: ['id','nama','whatsapp','alamat','lokasi_pemasangan','tanggal_pemasangan','paket_id','harga_bulanan','tanggal_jatuh_tempo','status','created_at','updated_at'],
     PAKET: ['id','nama','kecepatan','harga','keterangan','status','created_at','updated_at'],
@@ -60,8 +62,7 @@ function dispatch_(action, payload) {
 }
 
 function setupDatabase() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  if (!ss) throw new Error('Buat atau buka spreadsheet, lalu jalankan script dari spreadsheet tersebut.');
+  const ss = database_();
   Object.keys(NARA.SHEETS).forEach(name => {
     let sh = ss.getSheetByName(name);
     if (!sh) sh = ss.insertSheet(name);
@@ -182,7 +183,8 @@ function mapPackage_(r){return{id:r.id,name:r.nama,speed:r.kecepatan,price:r.har
 function mapInvoice_(r){return{id:r.id,customerId:r.pelanggan_id,customerName:r.nama_pelanggan,period:r.periode,amount:r.jumlah,paid:r.jumlah_terbayar,dueDate:r.tanggal_jatuh_tempo,status:r.status};}
 function mapPayment_(r){return{id:r.id,invoiceId:r.tagihan_id,customerName:r.nama_pelanggan,date:r.tanggal,method:r.metode,amount:r.jumlah,officer:r.petugas};}
 function packageName_(id){const p=readObjects_('PAKET').find(x=>String(x.id)===String(id));return p?p.nama:'';}
-function sheet_(name){const sh=SpreadsheetApp.getActiveSpreadsheet().getSheetByName(name);if(!sh)throw new Error('Sheet '+name+' belum ada. Jalankan setupDatabase.');return sh;}
+function database_(){return SpreadsheetApp.openById(NARA.DB_SPREADSHEET_ID);}
+function sheet_(name){const sh=database_().getSheetByName(name);if(!sh)throw new Error('Sheet '+name+' belum ada. Jalankan setupDatabase.');return sh;}
 function readObjects_(name){const sh=sheet_(name),values=sh.getDataRange().getValues();if(values.length<2)return[];const headers=values.shift();return values.filter(row=>row.some(v=>v!==''&&v!==null)).map(row=>headers.reduce((o,h,i)=>{o[h]=row[i] instanceof Date?Utilities.formatDate(row[i],Session.getScriptTimeZone(),'yyyy-MM-dd'):row[i];return o;},{}));}
 function upsert_(sh,key,value,obj){const rows=sh.getDataRange().getValues(),headers=rows[0],idx=headers.indexOf(key);for(let i=1;i<rows.length;i++){if(String(rows[i][idx])===String(value)){sh.getRange(i+1,1,1,headers.length).setValues([headers.map(h=>obj[h]??'')]);return;}}appendObject_(sh,obj);}
 function appendObject_(sh,obj){const headers=sh.getRange(1,1,1,sh.getLastColumn()).getValues()[0];sh.appendRow(headers.map(h=>obj[h]??''));}
