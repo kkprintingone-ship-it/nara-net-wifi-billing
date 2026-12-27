@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101c35">
+  <title>NARA NET – WiFi Billing System</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <div class="brand"><span class="brand-mark">N</span><div><strong>NARA NET</strong><small>WIFI BILLING SYSTEM</small></div></div>
+      <nav class="nav">
+        <button class="nav-link active" data-page="dashboard">▦ <span>Dashboard</span></button>
+        <button class="nav-link" data-page="customers">♙ <span>Pelanggan</span></button>
+        <button class="nav-link" data-page="packages">▤ <span>Paket Internet</span></button>
+        <button class="nav-link" data-page="invoices">▧ <span>Tagihan</span></button>
+        <button class="nav-link" data-page="payments">↗ <span>Pembayaran</span></button>
+        <button class="nav-link" data-page="reports">▥ <span>Laporan</span></button>
+        <button class="nav-link" data-page="settings">⚙ <span>Pengaturan</span></button>
+      </nav>
+      <div class="sidebar-foot"><span class="online-dot"></span> Sistem penagihan</div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar">
+        <button class="menu-button" id="menuButton" aria-label="Buka menu">☰</button>
+        <div><div class="eyebrow">NARA NET / <span id="crumb">DASHBOARD</span></div><h1 id="pageTitle">Dashboard</h1></div>
+        <div class="top-actions"><span class="connection" id="connectionState">Belum terhubung</span><div class="avatar">NN</div></div>
+      </header>
+
+      <section class="page active" id="page-dashboard">
+        <div class="welcome"><div><p class="eyebrow light">PANEL KONTROL</p><h2>Ringkasan operasional</h2><p>Pantau pelanggan, tagihan, dan pembayaran NARA NET.</p></div><div class="welcome-date" id="todayLabel"></div></div>
+        <div class="stat-grid">
+          <article class="stat-card"><span>Total Pelanggan</span><strong id="statCustomers">—</strong><small>Semua status</small></article>
+          <article class="stat-card"><span>Pelanggan Aktif</span><strong id="statActive">—</strong><small>Layanan berjalan</small></article>
+          <article class="stat-card"><span>Tagihan Belum Lunas</span><strong id="statUnpaid">—</strong><small>Perlu ditindaklanjuti</small></article>
+          <article class="stat-card"><span>Pemasukan Bulan Ini</span><strong id="statRevenue">—</strong><small>Pembayaran tercatat</small></article>
+        </div>
+        <div class="content-grid">
+          <article class="panel"><div class="panel-heading"><div><h3>Aktivitas terbaru</h3><p>Transaksi dan perubahan terakhir</p></div></div><div id="recentActivity" class="empty-state">Hubungkan backend untuk memuat aktivitas.</div></article>
+          <article class="panel"><div class="panel-heading"><div><h3>Akses cepat</h3><p>Kelola operasional</p></div></div><div class="quick-actions"><button data-go="customers">＋ Tambah pelanggan</button><button data-go="invoices">▧ Buat tagihan</button><button data-go="payments">↗ Catat pembayaran</button></div></article>
+        </div>
+      </section>
+
+      <section class="page" id="page-customers">
+        <div class="toolbar"><div><h2>Data Pelanggan</h2><p>Kelola data pelanggan NARA NET.</p></div><button class="primary" id="addCustomer">＋ Pelanggan Baru</button></div>
+        <div class="filterbar"><input id="customerSearch" placeholder="Cari nama, ID, WhatsApp, alamat..."><select id="customerStatus"><option value="">Semua status</option><option>Aktif</option><option>Isolir</option><option>Nonaktif</option></select></div>
+        <div class="table-wrap"><table><thead><tr><th>ID</th><th>Nama</th><th>WhatsApp</th><th>Paket</th><th>Biaya</th><th>Jatuh Tempo</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="customersTable"><tr><td colspan="8" class="table-empty">Belum ada data. Hubungkan backend untuk mulai mengelola pelanggan.</td></tr></tbody></table></div>
+        <div class="table-footer"><span id="customerCount">0 pelanggan</span><div class="pager"><button disabled>‹</button><span>1</span><button disabled>›</button></div></div>
+      </section>
+
+      <section class="page" id="page-packages">
+        <div class="toolbar"><div><h2>Paket Internet</h2><p>Atur nama paket dan tarif bulanan.</p></div><button class="primary" id="addPackage">＋ Tambah Paket</button></div>
+        <div class="table-wrap"><table><thead><tr><th>Kode</th><th>Nama Paket</th><th>Kecepatan</th><th>Harga/Bulan</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="packagesTable"><tr><td colspan="6" class="table-empty">Belum ada paket.</td></tr></tbody></table></div>
+      </section>
+
+      <section class="page" id="page-invoices">
+        <div class="toolbar"><div><h2>Tagihan</h2><p>Buat dan pantau tagihan pelanggan per periode.</p></div><button class="primary" id="generateInvoices">＋ Generate Tagihan Bulanan</button></div>
+        <div class="filterbar"><input id="invoiceSearch" placeholder="Cari nomor tagihan / pelanggan"><select id="invoiceFilter"><option value="">Semua status</option><option>Belum Lunas</option><option>Parsial</option><option>Lunas</option><option>Jatuh Tempo</option></select></div>
+        <div class="table-wrap"><table><thead><tr><th>No. Tagihan</th><th>Pelanggan</th><th>Periode</th><th>Jumlah</th><th>Jatuh Tempo</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="invoicesTable"><tr><td colspan="7" class="table-empty">Belum ada tagihan.</td></tr></tbody></table></div>
+      </section>
+
+      <section class="page" id="page-payments">
+        <div class="toolbar"><div><h2>Pembayaran</h2><p>Catat pembayaran penuh maupun sebagian.</p></div><button class="primary" id="addPayment">＋ Catat Pembayaran</button></div>
+        <div class="table-wrap"><table><thead><tr><th>Tanggal</th><th>No. Transaksi</th><th>Pelanggan</th><th>Metode</th><th>Jumlah</th><th>Petugas</th><th>Aksi</th></tr></thead><tbody id="paymentsTable"><tr><td colspan="7" class="table-empty">Belum ada pembayaran.</td></tr></tbody></table></div>
+      </section>
+
+      <section class="page" id="page-reports">
+        <div class="toolbar"><div><h2>Laporan</h2><p>Ringkasan pemasukan dan piutang.</p></div><button class="secondary" id="exportReport">⇩ Ekspor CSV</button></div>
+        <div class="report-cards"><article class="stat-card"><span>Pemasukan Hari Ini</span><strong id="reportToday">—</strong></article><article class="stat-card"><span>Pemasukan Bulan Ini</span><strong id="reportMonth">—</strong></article><article class="stat-card"><span>Total Piutang</span><strong id="reportReceivable">—</strong></article></div>
+        <div class="panel"><h3>Rincian laporan</h3><div id="reportContent" class="empty-state">Data laporan akan tampil setelah backend terhubung.</div></div>
+      </section>
+
+      <section class="page" id="page-settings">
+        <div class="toolbar"><div><h2>Pengaturan</h2><p>Konfigurasi identitas jaringan dan integrasi.</p></div><button class="primary" id="saveSettings">Simpan Pengaturan</button></div>
+        <div class="settings-grid">
+          <div class="panel form-panel"><h3>Identitas usaha</h3><label>Nama usaha<input id="settingBusiness" value="NARA NET"></label><label>Nomor WhatsApp admin<input id="settingPhone" placeholder="08xxxxxxxxxx"></label><label>Alamat usaha<textarea id="settingAddress" rows="3"></textarea></label><label>Template pesan WhatsApp<textarea id="settingTemplate" rows="4">Halo {nama}, tagihan internet NARA NET periode {periode} sebesar {jumlah} jatuh tempo pada {jatuh_tempo}. Terima kasih.</textarea></label></div>
+          <div class="panel form-panel"><h3>Koneksi backend</h3><label>URL Web App Google Apps Script<input id="backendUrl" type="url" placeholder="https://script.google.com/macros/s/.../exec"></label><p class="hint">URL disimpan di browser ini. Jangan masukkan password atau token rahasia di sini.</p><button class="secondary" id="testConnection">Uji Koneksi</button><p id="connectionHelp" class="hint">Backend belum dikonfigurasi.</p></div>
+        </div>
+      </section>
+
+      <footer>© <span id="year"></span> NARA NET · WiFi Billing System</footer>
+    </main>
+  </div>
+
+  <dialog id="recordDialog" class="record-dialog"><form method="dialog" id="recordForm"><div class="dialog-head"><div><p class="eyebrow">FORM DATA</p><h2 id="dialogTitle">Tambah Data</h2></div><button class="icon-button" value="cancel" aria-label="Tutup">×</button></div><div id="dialogFields" class="dialog-fields"></div><div class="dialog-actions"><button class="secondary" value="cancel">Batal</button><button class="primary" id="submitRecord" value="default">Simpan</button></div></form></dialog>
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
