@@ -14,7 +14,9 @@
   const api = async (action,payload={}) => {
     const url=backendUrl();
     if(!url) throw new Error('URL backend belum diatur. Buka menu Pengaturan.');
-    const response=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,payload})});
+    const requestPayload={...payload};
+    if(action!=='login' && action!=='health') requestPayload.token=sessionStorage.getItem('naraSessionToken')||'';
+    const response=await fetch(url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({action,payload:requestPayload})});
     if(!response.ok) throw new Error('Backend merespons HTTP '+response.status);
     const result=await response.json();
     if(!result.ok) throw new Error(result.error || 'Permintaan gagal.');
@@ -84,6 +86,35 @@
     ],values=>api('recordPayment',values));
   }
   async function testConnection(){try{const result=await api('health');$('#connectionHelp').textContent='Terhubung: '+(result.application||'NARA NET');$('#connectionState').textContent='Backend terhubung';toast('Koneksi berhasil.');}catch(e){$('#connectionHelp').textContent=e.message;toast(e.message);}}
+
+  function showAuthenticated(isAuthenticated){
+    $('#loginScreen').hidden=isAuthenticated;
+    $('#appShell').hidden=!isAuthenticated;
+  }
+  async function submitLogin(event){
+    event.preventDefault();
+    const button=$('#loginButton'),message=$('#loginMessage');
+    button.disabled=true;message.textContent='Memeriksa akun...';
+    try{
+      const result=await api('login',{email:$('#loginEmail').value,password:$('#loginPassword').value});
+      sessionStorage.setItem('naraSessionToken',result.token);
+      sessionStorage.setItem('naraUser',JSON.stringify(result.user||{}));
+      $('#loginPassword').value='';
+      showAuthenticated(true);
+      $('#connectionState').textContent='Backend terhubung';
+      await loadPage('dashboard');
+    }catch(error){message.textContent=error.message;}
+    finally{button.disabled=false;}
+  }
+  async function logout(){
+    const token=sessionStorage.getItem('naraSessionToken')||'';
+    try{await api('logout',{});}catch(_){}
+    sessionStorage.removeItem('naraSessionToken');sessionStorage.removeItem('naraUser');
+    showAuthenticated(false);$('#loginPassword').value='';$('#loginMessage').textContent='Silakan masuk kembali.';
+  }
+
+  $('#loginForm').addEventListener('submit',submitLogin);
+  $('#logoutButton').addEventListener('click',logout);
   document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.page)));
   document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>navigate(b.dataset.go)));
   $('#menuButton').addEventListener('click',()=>$('#sidebar').classList.toggle('open'));
@@ -103,5 +134,5 @@
   $('#todayLabel').textContent=new Intl.DateTimeFormat('id-ID',{dateStyle:'full'}).format(new Date());
   $('#year').textContent=new Date().getFullYear();
   const style=document.createElement('style');style.textContent='.status{padding:5px 8px;border-radius:20px;font-size:10px;font-weight:700}.status.good{background:#e7f7f0;color:#18845f}.status.warn{background:#fff3dd;color:#ae761e}.status.muted{background:#eef1f5;color:#758196}.text-action{border:0;background:none;color:#3269d8;font-size:11px;font-weight:700;cursor:pointer}.activity-row{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #eff2f6}.activity-row small{color:#9aa5b4}';document.head.appendChild(style);
-  if(backendUrl())loadPage('dashboard');
+  if(sessionStorage.getItem('naraSessionToken')){showAuthenticated(true);loadPage('dashboard').catch(()=>{});}else{showAuthenticated(false);}
 })();
