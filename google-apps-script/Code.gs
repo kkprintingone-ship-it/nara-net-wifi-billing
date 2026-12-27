@@ -48,19 +48,90 @@ function json_(value) {
 }
 
 function dispatch_(action, payload) {
-  // Every write is validated server-side. Identity/access controls must be
-  // configured on the deployment before using real customer data.
+  // Public actions are deliberately limited to health and login.
+  if (action === 'health') return {application:NARA.APP,version:'0.1.0'};
+  if (action === 'login') return login_(payload);
+  if (action === 'logout') { logout_(payload); return {success:true}; }
+  const session = requireSession_(payload.token);
   switch (action) {
-    case 'health': return {application:NARA.APP,version:'0.1.0'};
     case 'getPageData': return getPageData_(String(payload.page || 'dashboard'));
-    case 'saveCustomer': return saveCustomer_(payload);
-    case 'savePackage': return savePackage_(payload);
-    case 'generateMonthlyInvoices': return generateMonthlyInvoices_();
-    case 'recordPayment': return recordPayment_(payload);
+    case 'saveCustomer':
+      requireRole_(session, ['Admin','Petugas']);
+      return saveCustomer_(payload);
+    case 'savePackage':
+      requireRole_(session, ['Admin']);
+      return savePackage_(payload);
+    case 'generateMonthlyInvoices':
+      requireRole_(session, ['Admin']);
+      return generateMonthlyInvoices_();
+    case 'recordPayment':
+      requireRole_(session, ['Admin','Petugas']);
+      return recordPayment_(payload);
     default: throw new Error('Aksi tidak dikenal: ' + action);
   }
 }
 
+// Set INITIAL_ADMIN_EMAIL and INITIAL_ADMIN_PASSWORD in Apps Script
+// Project Settings > Script Properties, then run this function once.
+// The plaintext properties are deleted after the password hash is stored.
+function setInitialAdmin() {
+  const props = PropertiesService.getScriptProperties();
+  if (props.getProperty('ADMIN_PASSWORD_HASH')) throw new Error('Admin sudah diinisialisasi.');
+  const email = String(props.getProperty('INITIAL_ADMIN_EMAIL') || '').trim().toLowerCase();
+  const password = String(props.getProperty('INITIAL_ADMIN_PASSWORD') || '');
+  if (!email || password.length < 12) throw new Error('Isi INITIAL_ADMIN_EMAIL dan password minimal 12 karakter di Script Properties.');
+  const salt = Utilities.getUuid();
+  props.setProperties({
+    ADMIN_EMAIL: email,
+    ADMIN_PASSWORD_SALT: salt,
+    ADMIN_PASSWORD_HASH: passwordHash_(password, salt),
+    ADMIN_ROLE: 'Admin'
+  });
+  props.deleteProperty('INITIAL_ADMIN_EMAIL');
+  props.deleteProperty('INITIAL_ADMIN_PASSWORD');
+  log_('SYSTEM','Inisialisasi admin',email);
+  return {success:true,email:email};
+}
+
+function login_(p) {
+  const props = PropertiesService.getScriptProperties();
+  const email = String(p.email || '').trim().toLowerCase();
+  const password = String(p.password || '');
+  const savedEmail = String(props.getProperty('ADMIN_EMAIL') || '').toLowerCase();
+  const salt = props.getProperty('ADMIN_PASSWORD_SALT') || '';
+  const expected = props.getProperty('ADMIN_PASSWORD_HASH') || '';
+  if (!expected || email !== savedEmail || passwordHash_(password, salt) !== expected) {
+    throw new Error('Email atau password salah.');
+  }
+  const token = Utilities.getUuid() + Utilities.getUuid().replace(/-/g,'');
+  const session = {email:email,role:props.getProperty('ADMIN_ROLE') || 'Admin',createdAt:new Date().toISOString()};
+  CacheService.getScriptCache().put('nara_session_' + token, JSON.stringify(session), 21600);
+  return {token:token,user:{email:session.email,role:session.role},expiresIn:21600};
+}
+
+function requireSession_(token) {
+  if (!token) throw new Error('Sesi berakhir. Silakan login kembali.');
+  const raw = CacheService.getScriptCache().get('nara_session_' + String(token));
+  if (!raw) throw new Error('Sesi berakhir. Silakan login kembali.');
+  return JSON.parse(raw);
+}
+
+function requireRole_(session, allowed) {
+  if (allowed.indexOf(session.role) === -1) throw new Error('Anda tidak memiliki izin untuk tindakan ini.');
+}
+
+function logout_(p) {
+  if (p.token) CacheService.getScriptCache().remove('nara_session_' + String(p.token));
+}
+
+function passwordHash_(password, salt) {
+  let value = String(salt) + ':' + String(password);
+  for (let i = 0; i < 2000; i++) {
+    const bytes = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, value, Utilities.Charset.UTF_8);
+    value = Utilities.base64Encode(bytes);
+  }
+  return value;
+}
 function setupDatabase() {
   const ss = database_();
   Object.keys(NARA.SHEETS).forEach(name => {
