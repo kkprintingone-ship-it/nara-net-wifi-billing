@@ -8,7 +8,17 @@
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="app-shell">
+  <section id="loginScreen" class="login-screen">
+    <form id="loginForm" class="login-card">
+      <div class="brand-mark">N</div><p class="eyebrow">WIFI BILLING SYSTEM</p>
+      <h1>NARA NET</h1><p class="login-subtitle">Masuk untuk mengelola pelanggan dan tagihan.</p>
+      <label>Email Admin<input id="loginEmail" type="email" autocomplete="username" required></label>
+      <label>Password<input id="loginPassword" type="password" autocomplete="current-password" required></label>
+      <button class="primary" type="submit" id="loginButton">Masuk</button>
+      <p id="loginMessage" class="hint" role="status"></p>
+    </form>
+  </section>
+  <div class="app-shell" id="appShell" hidden>
     <aside class="sidebar" id="sidebar">
       <div class="brand"><span class="brand-mark">N</span><div><strong>NARA NET</strong><small>WIFI BILLING SYSTEM</small></div></div>
       <nav class="nav">
@@ -27,7 +37,7 @@
       <header class="topbar">
         <button class="menu-button" id="menuButton" aria-label="Buka menu">☰</button>
         <div><div class="eyebrow">NARA NET / <span id="crumb">DASHBOARD</span></div><h1 id="pageTitle">Dashboard</h1></div>
-        <div class="top-actions"><span class="connection" id="connectionState">Belum terhubung</span><div class="avatar">NN</div></div>
+        <div class="top-actions"><span class="connection" id="connectionState">Belum terhubung</span><button class="secondary" id="logoutButton" type="button">Keluar</button><div class="avatar">NN</div></div>
       </header>
 
       <section class="page active" id="page-dashboard">
