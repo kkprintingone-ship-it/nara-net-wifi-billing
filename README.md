@@ -7,27 +7,24 @@ Aplikasi penagihan pelanggan internet berbasis web. Frontend di-host di GitHub P
 - Manajemen pelanggan dan paket internet.
 - Pembuatan tagihan per periode dengan perlindungan duplikasi.
 - Pencatatan pembayaran penuh/parsial dan metode pembayaran.
-- Tautan WhatsApp Click-to-Chat (tidak mengklaim pesan terkirim otomatis).
-- Laporan dan ekspor CSV.
 - Pengaturan profil jaringan dan template pesan.
 - Pencatatan aktivitas dasar.
 
 ## Struktur
 - `index.html`, `styles.css`, `app.js`: frontend GitHub Pages.
-- `google-apps-script/Code.gs`: backend.
-- `google-apps-script/README.md`: instalasi backend dan konfigurasi.
+- `google-apps-script/Code.gs`: backend Google Apps Script.
+- `cloudflare-worker/worker.js`: jembatan CORS antara browser dan Apps Script.
+- `docs/CORS-PROXY.md`: panduan memasang Worker.
 - `docs/SECURITY.md`: catatan keamanan.
 
 ## Menjalankan
-1. Buat Google Spreadsheet baru.
-2. Buka Extensions → Apps Script, tempel isi `google-apps-script/Code.gs`.
-3. Jalankan fungsi `setupDatabase` sekali, lalu izinkan akses.
-4. Isi Script Properties sesuai petunjuk di `google-apps-script/README.md`.
-5. Deploy Apps Script sebagai Web App dan salin URL deployment.
-6. Isi URL backend pada pengaturan aplikasi frontend (lihat bagian konfigurasi di `app.js`).
-7. Aktifkan GitHub Pages dari Settings → Pages, pilih branch `main` dan folder `/ (root)`.
+1. Siapkan Google Sheets dan Apps Script sesuai panduan di `google-apps-script/README.md`.
+2. Deploy Apps Script sebagai Web App.
+3. Deploy `cloudflare-worker/worker.js` ke Cloudflare Workers dan atur variable `GAS_WEB_APP_URL` berisi URL Apps Script yang berakhiran `/exec`.
+4. Buka GitHub Pages NARA NET. Di kolom **URL API Proxy**, masukkan URL Worker (bukan URL Apps Script).
+5. Aktifkan GitHub Pages dari Settings → Pages, pilih branch `main` dan folder `/(root)`.
 
-> Penting: Apps Script Web App dan GitHub Pages perlu konfigurasi akses yang sesuai. Jangan menaruh password, token rahasia, atau kunci API di file frontend. Untuk penggunaan produksi, gunakan autentikasi server-side dan batasi akses data ke pengguna yang berwenang.
+Panduan lengkap: [docs/CORS-PROXY.md](docs/CORS-PROXY.md).
 
-## Status
-Fondasi awal proyek. Sebelum digunakan untuk penagihan riil, konfigurasi autentikasi, deployment Apps Script, dan uji coba alur tagihan/pembayaran harus diselesaikan.
+## Keamanan dan status
+Endpoint Apps Script yang diatur agar dapat dipanggil Worker dapat dijangkau publik. Aksi data harus selalu melewati pemeriksaan autentikasi server-side. Jangan masukkan password/token ke frontend atau membagikan kredensial. Implementasi saat ini masih fondasi awal; penguatan autentikasi, rate limiting, dan pengujian menyeluruh wajib dilakukan sebelum dipakai untuk data pelanggan dan transaksi riil.
