@@ -50,7 +50,6 @@ function dispatch_(action, payload) {
   // configured on the deployment before using real customer data.
   switch (action) {
     case 'health': return {application:NARA.APP,version:'0.1.0'};
-    case 'setupDatabase': return setupDatabase();
     case 'getPageData': return getPageData_(String(payload.page || 'dashboard'));
     case 'saveCustomer': return saveCustomer_(payload);
     case 'savePackage': return savePackage_(payload);
