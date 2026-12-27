@@ -94,6 +94,9 @@
   async function submitLogin(event){
     event.preventDefault();
     const button=$('#loginButton'),message=$('#loginMessage');
+    const endpoint=$('#loginBackendUrl').value.trim();
+    if(!endpoint){message.textContent='Masukkan URL backend terlebih dahulu.';return;}
+    localStorage.setItem('naraBackendUrl',endpoint);
     button.disabled=true;message.textContent='Memeriksa akun...';
     try{
       const result=await api('login',{email:$('#loginEmail').value,password:$('#loginPassword').value});
@@ -130,7 +133,7 @@
   $('#saveSettings').addEventListener('click',()=>{localStorage.setItem('naraBackendUrl',$('#backendUrl').value.trim());localStorage.setItem('naraBusinessName',$('#settingBusiness').value.trim());localStorage.setItem('naraWhatsapp',$('#settingPhone').value.trim());toast('Pengaturan browser disimpan.');});
   $('#testConnection').addEventListener('click',testConnection);
   $('#exportReport').addEventListener('click',()=>toast('Ekspor akan aktif setelah data laporan tersedia.'));
-  const stored=backendUrl();if(stored)$('#backendUrl').value=stored;
+  const stored=backendUrl();if(stored){$('#backendUrl').value=stored;$('#loginBackendUrl').value=stored;}
   $('#todayLabel').textContent=new Intl.DateTimeFormat('id-ID',{dateStyle:'full'}).format(new Date());
   $('#year').textContent=new Date().getFullYear();
   const style=document.createElement('style');style.textContent='.status{padding:5px 8px;border-radius:20px;font-size:10px;font-weight:700}.status.good{background:#e7f7f0;color:#18845f}.status.warn{background:#fff3dd;color:#ae761e}.status.muted{background:#eef1f5;color:#758196}.text-action{border:0;background:none;color:#3269d8;font-size:11px;font-weight:700;cursor:pointer}.activity-row{display:flex;justify-content:space-between;padding:11px 0;border-bottom:1px solid #eff2f6}.activity-row small{color:#9aa5b4}';document.head.appendChild(style);
